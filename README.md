@@ -20,7 +20,17 @@
 
 ## 🎬 Vista rápida
 
-No hay capturas: el proyecto no se pudo ejecutar en un emulador al preparar este README. Este es el flujo real de una partida:
+Capturas en un emulador con Android 17 (API 37).
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/inicio.jpg" width="250" alt="Tablero inicial" /><br/><sub>Tablero inicial</sub></td>
+    <td align="center"><img src="docs/screenshots/partida.jpg" width="250" alt="Partida en curso" /><br/><sub>Partida en curso</sub></td>
+    <td align="center"><img src="docs/screenshots/victoria.jpg" width="250" alt="Gana el jugador X" /><br/><sub>Gana el jugador X</sub></td>
+  </tr>
+</table>
+
+Este es el flujo real de una partida:
 
 ```text
   JUGADOR X  0   VS   0  JUGADOR O          <- marcador de sesión
@@ -104,7 +114,7 @@ flowchart LR
 
 También puedes abrir la carpeta en Android Studio y pulsar **Run**. Si hace falta, crea `local.properties` con `sdk.dir=<ruta-a-tu-SDK>` (está ignorado por git).
 
-> Verificación: los comandos de compilación no se ejecutaron al preparar este README (no había Android SDK ni JDK 17 en la máquina); los pasos se apoyan en la configuración del proyecto y en la CI.
+> Verificación: la compilación se ejecutó en local con JDK 21 y la app se probó en un emulador.
 
 <details>
 <summary>📁 Estructura de carpetas</summary>
@@ -128,7 +138,7 @@ app/src/androidTest/  solo el ExampleInstrumentedTest de la plantilla
 ./gradlew test
 ```
 
-Hay **31 tests JUnit 4** (conteo de métodos `@Test` en el código; no pude ejecutarlos localmente, la CI los ejecuta en cada push y pull request con JDK 17): `CalculadoraTest` (5), `TableroTest` (5), `JuegoTest` (7), `JuegoEstadoTest` (7), `JuegoRobustezTest` (3) y `ControladorTest` (4). Cubren las 8 líneas para X y O, falsos positivos, empate, victoria en la novena casilla, casillas ocupadas o fuera de rango, jugadas tras terminar, reinicio, marcador y serialización/restauración.
+Hay **31 tests JUnit 4** (todos pasan en local; la CI los ejecuta en cada push y pull request con JDK 17): `CalculadoraTest` (5), `TableroTest` (5), `JuegoTest` (7), `JuegoEstadoTest` (7), `JuegoRobustezTest` (3) y `ControladorTest` (4). Cubren las 8 líneas para X y O, falsos positivos, empate, victoria en la novena casilla, casillas ocupadas o fuera de rango, jugadas tras terminar, reinicio, marcador y serialización/restauración.
 
 `MainActivity` no tiene tests automatizados; solo existe el `ExampleInstrumentedTest` de la plantilla.
 

@@ -1,5 +1,5 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
   actualizarPerfil,
@@ -67,13 +67,22 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     })();
   }, [db]);
 
+  // Límite de intentos: tras 5 fallos seguidos el ingreso se bloquea 30 segundos.
+  const fallos = useRef({ cuenta: 0, hasta: 0 });
   const entrar = useCallback<Sesion['entrar']>(
     async (nombre, clave, recordar) => {
       if (!nombre.trim()) return { ok: false, error: 'Completa este campo', campo: 'usuario' };
       if (!clave) return { ok: false, error: 'Completa este campo', campo: 'clave' };
+      const espera = Math.ceil((fallos.current.hasta - Date.now()) / 1000);
+      if (espera > 0) return { ok: false, error: `Demasiados intentos. Espera ${espera} s y vuelve a probar` };
       try {
         const r = await verificarCredenciales(db, nombre, clave);
-        if (!r.ok) return r;
+        if (!r.ok) {
+          fallos.current.cuenta += 1;
+          if (fallos.current.cuenta >= 5) fallos.current = { cuenta: 0, hasta: Date.now() + 30_000 };
+          return r;
+        }
+        fallos.current.cuenta = 0;
         await guardarSesion(db, recordar ? r.usuario.id : null);
         setUsuario(r.usuario);
         return { ok: true };

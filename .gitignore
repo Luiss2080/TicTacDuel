@@ -1,17 +1,24 @@
-# Gradle
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+apk/
+*.apk
+*.aab
+*.log
+.env
+.env*
+!.env.example
+.DS_Store
+expo-env.d.ts
+# Legacy Gradle
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
-
-# Android / IDE local
+legacy/app/build/
 local.properties
 .idea/
 *.iml
-.DS_Store
-captures/
-.externalNativeBuild/
-.cxx/
-
-# Firmado (nunca versionar claves)
 *.jks
 *.keystore

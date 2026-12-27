@@ -79,7 +79,8 @@ export default function Partida() {
   const nombreO = nombreLado(s.nombre_o);
   const numero = p.estado.jugadas + (p.final ? 0 : 1);
   const dificultad = DIFICULTADES.find((d) => d.valor === s.dificultad);
-  const subtitulo = `${etiquetaPartida(Math.max(1, numero), s.mejor_de)}${dificultad ? ` · ${dificultad.texto}` : ''}`;
+  const etiqueta = p.terminadaSerie && !p.final ? `Serie terminada · ${p.estado.jugadas} ${p.estado.jugadas === 1 ? 'partida' : 'partidas'}` : etiquetaPartida(Math.max(1, numero), s.mejor_de);
+  const subtitulo = `${etiqueta}${dificultad ? ` · ${dificultad.texto}` : ''}`;
   const turnoNombre = p.turno === 'X' ? nombreX : p.turno === 'O' ? nombreO : null;
   const puedePista = prefs.pistas && s.modo === 'maquina' && !!p.turno && !p.turnoMaquina;
 

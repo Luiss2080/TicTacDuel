@@ -140,5 +140,5 @@ export function usePartida(serieId: number) {
     if (turno && !turnoMaquina) setPista(calcularPista(tablero, turno));
   }, [tablero, turno, turnoMaquina]);
 
-  return { serie, estado, tablero, jugadas, empieza, turno, turnoMaquina, maquina, final, restante, pista, error, tocar, pedirPista, siguiente: cargar };
+  return { serie, estado, terminadaSerie, tablero, jugadas, empieza, turno, turnoMaquina, maquina, final, restante, pista, error, tocar, pedirPista, siguiente: cargar };
 }

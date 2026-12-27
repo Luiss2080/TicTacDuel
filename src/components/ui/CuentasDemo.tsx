@@ -5,6 +5,7 @@ import { colores } from '../../theme';
 import { Text } from '../Texto';
 import { Pulsa } from './Pulsa';
 import { usePaleta } from '../vista';
+import { MODO_DEMO } from '../../modoDemo';
 
 export type CuentaDemo = {
   /** Texto corto del chip, por ejemplo «Rodrigo». */
@@ -26,11 +27,11 @@ type Props = {
 
 /**
  * Fila «Acceso rápido de prueba»: al tocar una cuenta se rellenan usuario y contraseña (no entra solo).
- * Solo se muestra en desarrollo (__DEV__): en la app publicada no aparece.
+ * Solo se muestra en modo demostración (MODO_DEMO): en la app publicada no aparece.
  */
 export function CuentasDemo({ cuentas, onElegir, elegida }: Props) {
   const pal = usePaleta();
-  if (!__DEV__) return null;
+  if (!MODO_DEMO) return null;
   return (
     <View className="gap-[8px]">
       <View className="flex-row items-center gap-[6px]">

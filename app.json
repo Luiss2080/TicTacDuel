@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "TicTacDuel",
+    "slug": "tictacduel",
+    "scheme": "tictacduel",
+    "version": "2.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "icon": "./assets/images/marca/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.luiss2080.tictacduel"
+    },
+    "android": {
+      "package": "com.luiss2080.tictacduel",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/marca/adaptive-icon.png",
+        "backgroundColor": "#6D28D9"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/marca/splash.png",
+          "resizeMode": "cover",
+          "backgroundColor": "#6D28D9"
+        }
+      ],
+      "expo-sqlite",
+      "expo-font",
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TicTacDuel usa tus fotos solo para la foto de tu perfil de jugador, que queda guardada en este teléfono."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/marca/favicon.png",
+      "name": "TicTacDuel",
+      "themeColor": "#6D28D9",
+      "backgroundColor": "#F5F3FF"
+    }
+  }
+}

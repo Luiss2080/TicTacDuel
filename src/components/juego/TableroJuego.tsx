@@ -7,8 +7,6 @@ import type { EstiloFichas, TemaTablero } from '../../lib/juego/temas';
 import { useReducirMovimiento } from '../ui/movimiento';
 import { Ficha } from './Ficha';
 
-const LineaAnimada = Animated.createAnimatedComponent(Line);
-
 type Props = {
   tablero: Tablero;
   tamano: number;
@@ -34,15 +32,19 @@ function LineaGanadora({ linea, lado, color }: { linea: readonly number[]; lado:
   const dx = (b.x - a.x) * 0.18;
   const dy = (b.y - a.y) * 0.18;
   const largo = Math.hypot(b.x - a.x + 2 * dx, b.y - a.y + 2 * dy);
-  const avance = useState(() => new Animated.Value(reducir ? 0 : largo))[0];
+  // Se anima un número y se pasa como prop normal: un Line animado mete props de RN en el SVG de la web.
+  const [desfase, setDesfase] = useState(reducir ? 0 : largo);
   useEffect(() => {
     if (reducir) return;
+    const avance = new Animated.Value(largo);
+    const id = avance.addListener(({ value }) => setDesfase(value));
     Animated.timing(avance, { toValue: 0, duration: 420, delay: 120, useNativeDriver: false }).start();
-  }, [avance, reducir]);
+    return () => avance.removeListener(id);
+  }, [largo, reducir]);
   return (
     <View pointerEvents="none" className="absolute left-0 top-0" style={{ width: lado, height: lado }}>
       <Svg width={lado} height={lado}>
-        <LineaAnimada x1={a.x - dx} y1={a.y - dy} x2={b.x + dx} y2={b.y + dy} stroke={color} strokeWidth={lado * 0.035} strokeLinecap="round" strokeDasharray={`${largo}`} strokeDashoffset={avance} opacity={0.92} />
+        <Line x1={a.x - dx} y1={a.y - dy} x2={b.x + dx} y2={b.y + dy} stroke={color} strokeWidth={lado * 0.035} strokeLinecap="round" strokeDasharray={`${largo}`} strokeDashoffset={desfase} opacity={0.92} />
       </Svg>
     </View>
   );

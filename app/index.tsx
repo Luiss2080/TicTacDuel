@@ -43,7 +43,7 @@ export default function Inicio() {
       encabezado={
         <EncabezadoApp
           titulo={usuario.nombre.split(' ')[0]}
-          subtitulo={`${saludo()} · listo para el duelo`}
+          subtitulo={saludo()}
           solape={36}
           altoMinimo={150}
           izquierda={

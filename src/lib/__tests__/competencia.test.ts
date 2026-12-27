@@ -1,3 +1,4 @@
+import { caraACara, medallasDe } from '../juego/medallas';
 import { actualizarPareja, categoria, esperado, nuevoElo, textoCambio } from '../juego/elo';
 import { avanceLogro, LOGROS, logrosNuevos, RESUMEN_VACIO } from '../juego/logros';
 import { estadoSerie, etiquetaPartida, quienEmpieza, victoriasNecesarias } from '../juego/serie';
@@ -93,5 +94,18 @@ describe('logros y temas', () => {
     expect(disponible(TEMAS_TABLERO[0], [])).toBe(true);
     expect(disponible(pizarra, [])).toBe(false);
     expect(disponible(pizarra, ['primera_partida'])).toBe(true);
+  });
+});
+
+describe('medallas y cara a cara', () => {
+  const base = { serie_id: null, dificultad: null, empieza: 'X' as const, jugadas: '0,3,1,4,2', linea: '0,1,2', duracion_seg: 10, temporizador: 0, elo_x_antes: null, elo_x_despues: null, elo_o_antes: null, elo_o_despues: null, creado_en: '2026-12-20T10:00:00' };
+  const partidas = [1, 2, 3].map((id) => ({ ...base, id, modo: 'duelo' as const, jugador_x: 1, jugador_o: 2, resultado: 'X' as const }));
+  it('una racha de 3 da la medalla «En llamas» y el campeón suma la suya', () => {
+    const m = medallasDe({ id: 1, elo: 1100 }, partidas, 1).map((x) => x.clave);
+    expect(m).toEqual(expect.arrayContaining(['categoria', 'campeon', 'racha']));
+    expect(medallasDe({ id: 2, elo: 950 }, partidas, 0).map((x) => x.clave)).toEqual(['categoria']);
+  });
+  it('cuenta el balance contra cada rival', () => {
+    expect(caraACara(2, partidas)).toEqual([{ rivalId: 1, victorias: 0, derrotas: 3, empates: 0, total: 3 }]);
   });
 });

@@ -1,4 +1,4 @@
-/** Centro de ayuda: reglas, preguntas frecuentes y mensajes de soporte con seguimiento. */
+/** Centro de ayuda: reglas y preguntas frecuentes. */
 export type Pregunta = { id: string; icono: string; pregunta: string; respuesta: string };
 
 export const PREGUNTAS: Pregunta[] = [
@@ -13,34 +13,3 @@ export const PREGUNTAS: Pregunta[] = [
   { id: 'repeticion', icono: 'play-circle', pregunta: '¿Puedo volver a ver una partida?', respuesta: 'Sí. En el historial toca una partida para ver la repetición jugada a jugada, con avance automático o paso a paso.' },
   { id: 'datos', icono: 'shield-checkmark', pregunta: '¿Dónde se guardan mis datos?', respuesta: 'Solo en este teléfono, sin internet. Puedes guardar un respaldo en un archivo y restaurarlo desde Ajustes.' },
 ];
-
-export const TEMAS_RECLAMO = [
-  { valor: 'juego', texto: 'Algo del juego', icono: 'game-controller' },
-  { valor: 'ranking', texto: 'Ranking o ELO', icono: 'podium' },
-  { valor: 'sugerencia', texto: 'Una sugerencia', icono: 'bulb' },
-  { valor: 'otro', texto: 'Otro tema', icono: 'ellipsis-horizontal-circle' },
-] as const;
-
-export const textoTema = (v: string) => TEMAS_RECLAMO.find((t) => t.valor === v)?.texto ?? 'Otro tema';
-
-export type EstadoReclamo = 'abierto' | 'en_revision' | 'resuelto';
-
-export const ESTADOS_RECLAMO: Record<EstadoReclamo, { texto: string; tono: 'aviso' | 'marca' | 'exito'; icono: string; paso: number }> = {
-  abierto: { texto: 'Enviado', tono: 'aviso', icono: 'paper-plane', paso: 0 },
-  en_revision: { texto: 'En revisión', tono: 'marca', icono: 'eye', paso: 1 },
-  resuelto: { texto: 'Resuelto', tono: 'exito', icono: 'checkmark-circle', paso: 2 },
-};
-
-export const esEstadoReclamo = (v: string): v is EstadoReclamo => v in ESTADOS_RECLAMO;
-
-export const DETALLE_MIN = 10;
-export const DETALLE_MAX = 500;
-
-export function validarReclamo(d: { tema: string; detalle: string }): Partial<Record<'tema' | 'detalle', string>> {
-  const e: Partial<Record<'tema' | 'detalle', string>> = {};
-  if (!TEMAS_RECLAMO.some((t) => t.valor === d.tema)) e.tema = 'Elige un tema';
-  const largo = d.detalle.trim().length;
-  if (largo < DETALLE_MIN) e.detalle = `Cuéntanos qué pasó (al menos ${DETALLE_MIN} caracteres)`;
-  else if (largo > DETALLE_MAX) e.detalle = `Máximo ${DETALLE_MAX} caracteres`;
-  return e;
-}

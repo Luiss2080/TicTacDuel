@@ -1,7 +1,6 @@
-/** Preferencias, bienvenida, avisos y mensajes de soporte de cada cuenta. */
+/** Preferencias, bienvenida y avisos de cada cuenta. */
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { esEstadoReclamo, validarReclamo, type EstadoReclamo } from '../lib/ayuda';
 import { avisosPendientes, type AvisoNuevo } from '../lib/avisos';
 import { ahoraLocal } from '../lib/format';
 import { nombreRonda, type Tamano } from '../lib/juego/torneo';
@@ -29,33 +28,6 @@ export async function bienvenidaVista(db: SQLiteDatabase): Promise<boolean> {
 
 export async function marcarBienvenida(db: SQLiteDatabase): Promise<void> {
   await db.runAsync("INSERT INTO sesion (clave, valor) VALUES ('bienvenida', '1') ON CONFLICT(clave) DO UPDATE SET valor = '1'");
-}
-
-// ---------- Soporte ----------
-
-export type Reclamo = { id: number; tema: string; detalle: string; estado: EstadoReclamo; respuesta: string | null; creado_en: string; actualizado_en: string };
-
-export function listarReclamos(db: SQLiteDatabase, usuarioId: number): Promise<Reclamo[]> {
-  return db.getAllAsync<Reclamo>('SELECT id, tema, detalle, estado, respuesta, creado_en, actualizado_en FROM reclamos WHERE usuario_id = ? ORDER BY actualizado_en DESC, id DESC', usuarioId);
-}
-
-export async function crearReclamo(db: SQLiteDatabase, usuarioId: number, d: { tema: string; detalle: string }): Promise<number> {
-  const primero = Object.values(validarReclamo(d))[0];
-  if (primero) throw new Error(primero);
-  const f = ahoraLocal();
-  const r = await db.runAsync('INSERT INTO reclamos (usuario_id, tema, detalle, creado_en, actualizado_en) VALUES (?, ?, ?, ?, ?)', usuarioId, d.tema, d.detalle.trim(), f, f);
-  return r.lastInsertRowId;
-}
-
-/** Quien escribió puede marcar su mensaje como resuelto (por ejemplo, si encontró la respuesta en la ayuda). */
-export async function resolverReclamo(db: SQLiteDatabase, usuarioId: number, id: number): Promise<void> {
-  const r = await db.getFirstAsync<{ estado: string }>('SELECT estado FROM reclamos WHERE id = ? AND usuario_id = ?', id, usuarioId);
-  if (!r || !esEstadoReclamo(r.estado)) throw new Error('El mensaje ya no existe');
-  await db.runAsync("UPDATE reclamos SET estado = 'resuelto', respuesta = COALESCE(respuesta, 'Marcado como resuelto por ti.'), actualizado_en = ? WHERE id = ?", ahoraLocal(), id);
-}
-
-export async function borrarReclamo(db: SQLiteDatabase, usuarioId: number, id: number): Promise<void> {
-  await db.runAsync("DELETE FROM reclamos WHERE id = ? AND usuario_id = ? AND estado = 'abierto'", id, usuarioId);
 }
 
 // ---------- Avisos ----------

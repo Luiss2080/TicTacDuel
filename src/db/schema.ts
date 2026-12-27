@@ -2,7 +2,7 @@
 // nunca edites uno ya publicado.
 export const MIGRACIONES: string[] = [
   // v1: cuentas, perfiles de jugador con ELO, series, partidas con sus jugadas (para la repetición),
-  // torneos con su llave, logros, avisos, preferencias y mensajes de soporte.
+  // torneos con su llave, logros, avisos y preferencias.
   `CREATE TABLE IF NOT EXISTS usuarios (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario TEXT NOT NULL UNIQUE COLLATE NOCASE, nombre TEXT NOT NULL, telefono TEXT, rol TEXT NOT NULL DEFAULT 'jugador', sal TEXT NOT NULL, clave_hash TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1, avatar TEXT, creado_en TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sesion (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS jugadores (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, nombre TEXT NOT NULL, icono TEXT NOT NULL DEFAULT 'person', color TEXT NOT NULL DEFAULT '#6D28D9', elo INTEGER NOT NULL DEFAULT 1000, titular INTEGER NOT NULL DEFAULT 0, archivado INTEGER NOT NULL DEFAULT 0, creado_en TEXT NOT NULL);
@@ -13,7 +13,6 @@ CREATE TABLE IF NOT EXISTS cruces (id INTEGER PRIMARY KEY AUTOINCREMENT, torneo_
 CREATE TABLE IF NOT EXISTS logros (usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, clave TEXT NOT NULL, desbloqueado_en TEXT NOT NULL, PRIMARY KEY (usuario_id, clave));
 CREATE TABLE IF NOT EXISTS avisos (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, clave TEXT NOT NULL, tipo TEXT NOT NULL, titulo TEXT NOT NULL, mensaje TEXT NOT NULL, ruta TEXT, creado_en TEXT NOT NULL, leido_en TEXT, archivado INTEGER NOT NULL DEFAULT 0, UNIQUE (usuario_id, clave));
 CREATE TABLE IF NOT EXISTS preferencias (usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, clave TEXT NOT NULL, valor TEXT NOT NULL, PRIMARY KEY (usuario_id, clave));
-CREATE TABLE IF NOT EXISTS reclamos (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE, tema TEXT NOT NULL, detalle TEXT NOT NULL, estado TEXT NOT NULL DEFAULT 'abierto' CHECK (estado IN ('abierto', 'en_revision', 'resuelto')), respuesta TEXT, creado_en TEXT NOT NULL, actualizado_en TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_jugadores_usuario ON jugadores (usuario_id, archivado);
 CREATE INDEX IF NOT EXISTS idx_partidas_usuario ON partidas (usuario_id, creado_en);
 CREATE INDEX IF NOT EXISTS idx_partidas_serie ON partidas (serie_id);

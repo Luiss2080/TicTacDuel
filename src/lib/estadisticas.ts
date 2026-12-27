@@ -42,3 +42,21 @@ export function arcos(porciones: { valor: number }[]): { inicio: number; fin: nu
 
 /** Valor máximo de una serie para escalar las barras (nunca cero). */
 export const maximo = (barras: Barra[]) => Math.max(1, ...barras.map((b) => Math.max(b.valor, b.meta ?? 0)));
+
+/** Resumen de la cuenta: quién gana más (X u O), ventaja de empezar y duración media. */
+export function resumenGeneral(partidas: { resultado: string; empieza: string; duracion_seg: number; modo: string }[]) {
+  const total = partidas.length;
+  const x = partidas.filter((p) => p.resultado === 'X').length;
+  const o = partidas.filter((p) => p.resultado === 'O').length;
+  const conGanador = x + o;
+  const ganaQuienEmpieza = partidas.filter((p) => p.resultado !== 'empate' && p.resultado === p.empieza).length;
+  return {
+    total,
+    x,
+    o,
+    empates: total - conGanador,
+    ventajaInicio: conGanador ? ganaQuienEmpieza / conGanador : 0,
+    duracionMedia: total ? partidas.reduce((s, p) => s + p.duracion_seg, 0) / total : 0,
+    porModo: { duelo: partidas.filter((p) => p.modo === 'duelo').length, maquina: partidas.filter((p) => p.modo === 'maquina').length, torneo: partidas.filter((p) => p.modo === 'torneo').length },
+  };
+}

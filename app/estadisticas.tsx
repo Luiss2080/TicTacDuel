@@ -59,7 +59,7 @@ export default function Estadisticas() {
 
       <Aparece indice={2} className="gap-[12px]">
         <TituloSeccion titulo="Partidas por día" />
-        <Hoja className="gap-[12px]">
+        <Hoja className="gap-[22px]">
           <Chips<7 | 14 | 30> etiqueta="Período" valor={dias} onCambiar={setDias} opciones={[{ valor: 7, texto: '7 días' }, { valor: 14, texto: '14 días' }, { valor: 30, texto: '30 días' }]} />
           <GraficoBarras barras={porDia(datos, hoyISO(), dias).filter((_, i, l) => dias === 7 || i % Math.ceil(l.length / 10) === 0 || i === l.length - 1)} etiqueta="Partidas por día" />
         </Hoja>

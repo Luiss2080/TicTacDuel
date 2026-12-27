@@ -31,4 +31,4 @@ export const imagenes = {
 } as const;
 
 /** Proporciones (ancho ÷ alto) de las cabeceras. */
-export const proporciones = { cabeceraLogin: 1536 / 977, cabeceraInicio: 1536 / 685, pieLogin: 1536 / 466, ilustracion: 900 / 600 } as const;
+export const proporciones = { cabeceraLogin: 1536 / 977, cabeceraInicio: 1536 / 685, pieLogin: 1536 / 466, ilustracion: 800 / 500 } as const;

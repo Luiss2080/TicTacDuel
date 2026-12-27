@@ -6,7 +6,7 @@ import { sincronizarLogros } from '../../db/logros';
 import { obtenerSerie, registrarPartida, resultadosDeSerie, type Registrada, type Serie } from '../../db/partidas';
 import { jugadaMaquina, pista as calcularPista } from '../../lib/juego/minimax';
 import { estadoSerie, quienEmpieza, type EstadoSerie } from '../../lib/juego/serie';
-import { casillasLibres, ganador, jugar, resultado, rival, tableroVacio, type Ficha, type Resultado, type Tablero } from '../../lib/juego/tablero';
+import { casillasLibres, ganador, jugadasDeTexto, jugar, resultado, rival, tableroDesdeJugadas, tableroVacio, type Ficha, type Resultado, type Tablero } from '../../lib/juego/tablero';
 import { useEfectos } from '../useEfectos';
 
 export type Final = { resultado: Resultado; linea: readonly number[] | null; registro: Registrada; logros: string[] };
@@ -31,6 +31,7 @@ export function usePartida(serieId: number) {
   const [final, setFinal] = useState<Final | null>(null);
   const [restante, setRestante] = useState<number | null>(null);
   const [pista, setPista] = useState<number | null>(null);
+  const [ultimaId, setUltimaId] = useState<number | null>(null);
   const inicio = useRef(0);
   const guardando = useRef(false);
 
@@ -46,8 +47,13 @@ export function usePartida(serieId: number) {
       setSerie(s);
       setEstado(estadoSerie(resultados, s.mejor_de, s.modo === 'torneo'));
       setEmpieza(quienEmpieza(resultados.length));
-      setTablero(tableroVacio());
-      setJugadas([]);
+      // Si la serie ya terminó se muestra el tablero final de su última partida.
+      const ultima = s.estado === 'en_curso' ? null : await db.getFirstAsync<{ id: number; jugadas: string; empieza: Ficha }>('SELECT id, jugadas, empieza FROM partidas WHERE serie_id = ? ORDER BY id DESC LIMIT 1', serieId);
+      const previas = jugadasDeTexto(ultima?.jugadas);
+      setUltimaId(ultima?.id ?? null);
+      if (ultima) setEmpieza(ultima.empieza);
+      setTablero(ultima ? tableroDesdeJugadas(previas, ultima.empieza) : tableroVacio());
+      setJugadas(previas);
       setFinal(null);
       setPista(null);
       setRestante(s.temporizador || null);
@@ -140,5 +146,5 @@ export function usePartida(serieId: number) {
     if (turno && !turnoMaquina) setPista(calcularPista(tablero, turno));
   }, [tablero, turno, turnoMaquina]);
 
-  return { serie, estado, terminadaSerie, tablero, jugadas, empieza, turno, turnoMaquina, maquina, final, restante, pista, error, tocar, pedirPista, siguiente: cargar };
+  return { serie, estado, terminadaSerie, ultimaId, lineaFinal: ganador(tablero)?.linea ?? null, tablero, jugadas, empieza, turno, turnoMaquina, maquina, final, restante, pista, error, tocar, pedirPista, siguiente: cargar };
 }

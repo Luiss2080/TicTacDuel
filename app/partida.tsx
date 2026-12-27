@@ -107,7 +107,7 @@ export default function Partida() {
         <Text className="text-[16px] font-extra text-tinta dark:text-noche-tinta text-center" accessibilityLiveRegion="polite">
           {turnoNombre ? (p.turnoMaquina ? 'La máquina está pensando…' : `Le toca a ${turnoNombre} (${p.turno})`) : p.final ? 'Partida terminada' : 'Serie terminada'}
         </Text>
-        <TableroJuego tablero={p.tablero} tamano={lado} tema={tema} fichas={prefs.fichas} onJugar={p.tocar} bloqueado={!p.turno || p.turnoMaquina} linea={p.final?.linea} ultima={p.jugadas[p.jugadas.length - 1] ?? null} pista={p.pista} />
+        <TableroJuego tablero={p.tablero} tamano={lado} tema={tema} fichas={prefs.fichas} onJugar={p.tocar} bloqueado={!p.turno || p.turnoMaquina} linea={p.final?.linea ?? p.lineaFinal} ultima={p.jugadas[p.jugadas.length - 1] ?? null} pista={p.pista} />
       </View>
 
       {p.final ? (
@@ -128,7 +128,11 @@ export default function Partida() {
       ) : s.estado === 'en_curso' && s.modo !== 'torneo' ? (
         <BotonDegradado texto="Abandonar la serie" icono="flag-outline" variante="contorno" onPress={() => void abandonar()} cargando={saliendo} />
       ) : s.estado !== 'en_curso' ? (
-        <BotonDegradado texto="Volver" icono="arrow-back" variante="contorno" onPress={salir} />
+        <View className="gap-[10px]">
+          {s.modo !== 'torneo' ? <BotonDegradado texto="Revancha" icono="repeat" onPress={() => void jugarRevancha()} /> : null}
+          {p.ultimaId ? <BotonDegradado texto="Ver la repetición" icono="play-circle-outline" variante="contorno" onPress={() => router.push(`/repeticion/${p.ultimaId}`)} /> : null}
+          <BotonDegradado texto="Volver" icono="arrow-back" variante="contorno" onPress={salir} />
+        </View>
       ) : null}
     </Pantalla>
   );

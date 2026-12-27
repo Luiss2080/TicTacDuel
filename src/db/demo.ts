@@ -14,12 +14,17 @@ import { crearTorneo, crucesDe, serieDelCruce } from './torneos';
 const MARCA = 'demo_sembrado';
 
 /** Simula una partida: cada lado juega con su nivel. Devuelve las jugadas, el resultado y la línea. */
-function simular(nivelX: Dificultad, nivelO: Dificultad, empieza: Ficha, azar: () => number) {
+/** Las personas se equivocan de vez en cuando (la máquina no), así la demo no se llena de empates. */
+const DESCUIDO: Record<Dificultad, number> = { facil: 0, media: 0.3, imposible: 0.15 };
+
+function simular(nivelX: Dificultad, nivelO: Dificultad, empieza: Ficha, azar: () => number, maquinaO = false) {
   let t: Tablero = tableroVacio();
   let turno = empieza;
   const jugadas: number[] = [];
   while (!resultado(t)) {
-    const i = jugadaMaquina(t, turno, turno === 'X' ? nivelX : nivelO, azar);
+    const nivel = turno === 'X' ? nivelX : nivelO;
+    const humano = turno === 'X' || !maquinaO;
+    const i = jugadaMaquina(t, turno, humano && azar() < DESCUIDO[nivel] ? 'facil' : nivel, azar);
     t = jugar(t, i, turno);
     jugadas.push(i);
     turno = rival(turno);
@@ -28,12 +33,12 @@ function simular(nivelX: Dificultad, nivelO: Dificultad, empieza: Ficha, azar: (
 }
 
 /** Juega una serie completa (o `max` partidas) y la fecha en el día indicado. */
-async function jugarSerie(db: SQLiteDatabase, u: number, serieId: number, niveles: [Dificultad, Dificultad], dia: string, azar: () => number, max = 99) {
+async function jugarSerie(db: SQLiteDatabase, u: number, serieId: number, niveles: [Dificultad, Dificultad], dia: string, azar: () => number, max = 99, maquinaO = false) {
   for (let n = 0; n < max; n++) {
     const s = await obtenerSerie(db, u, serieId);
     if (!s || s.estado !== 'en_curso') return;
     const empieza = quienEmpieza((await resultadosDeSerie(db, serieId)).length);
-    const r = await registrarPartida(db, u, serieId, simular(niveles[0], niveles[1], empieza, azar));
+    const r = await registrarPartida(db, u, serieId, simular(niveles[0], niveles[1], empieza, azar, maquinaO));
     const hora = `${dia}T${String(15 + Math.floor(azar() * 6)).padStart(2, '0')}:${String(Math.floor(azar() * 60)).padStart(2, '0')}:00`;
     await db.runAsync('UPDATE partidas SET creado_en = ? WHERE id = ?', hora, r.partidaId);
     await db.runAsync('UPDATE series SET creado_en = ?, terminado_en = CASE WHEN terminado_en IS NULL THEN NULL ELSE ? END WHERE id = ?', hora, hora, serieId);
@@ -76,7 +81,7 @@ export async function sembrarDemo(db: SQLiteDatabase, hoy = hoyISO()): Promise<v
     await jugarSerie(db, u, await serie({ modo: 'duelo', mejorDe, x: a, o: b, temporizador: dia % 3 === 0 ? 10 : 0 }), [nivel(a), nivel(b)], fecha, azar);
     if (dia % 2 === 1) {
       const dificultad: Dificultad = dia > 9 ? 'facil' : dia > 4 ? 'media' : 'imposible';
-      await jugarSerie(db, u, await serie({ modo: 'maquina', mejorDe: 1, x: titular, o: null, dificultad, temporizador: 0 }), ['media', dificultad], fecha, azar);
+      await jugarSerie(db, u, await serie({ modo: 'maquina', mejorDe: 1, x: titular, o: null, dificultad, temporizador: 0 }), ['media', dificultad], fecha, azar, 99, true);
     }
   }
 
@@ -107,7 +112,7 @@ export async function sembrarDemo(db: SQLiteDatabase, hoy = hoyISO()): Promise<v
   const amigo = (await db.runAsync("INSERT INTO jugadores (usuario_id, nombre, icono, color, creado_en) VALUES (?, 'Nico', 'happy', '#0EA5E9', ?)", d, `${sumarDias(hoy, -3)}T10:00:00`)).lastInsertRowId;
   for (const [i, dificultad] of (['facil', 'facil', 'media'] as Dificultad[]).entries()) {
     const s = await crearSerie(db, d, { modo: 'maquina', mejorDe: 1, x: diegoId, o: null, dificultad, temporizador: 0 });
-    await jugarSerie(db, d, s, ['media', dificultad], sumarDias(hoy, -3 + i), azar);
+    await jugarSerie(db, d, s, ['media', dificultad], sumarDias(hoy, -3 + i), azar, 99, true);
   }
   const s = await crearSerie(db, d, { modo: 'duelo', mejorDe: 3, x: diegoId, o: amigo, temporizador: 5 });
   await jugarSerie(db, d, s, ['media', 'facil'], sumarDias(hoy, -1), azar);

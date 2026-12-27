@@ -5,7 +5,7 @@
   <p>React Native · Expo SDK 58 · expo-router · expo-sqlite (sin conexión) · NativeWind 4</p>
 </div>
 
-TicTacDuel 2.0 rehace la versión Java (que sigue en [`legacy/`](legacy/)) como un juego casual completo centrado
+TicTacDuel 2.0 rehace la versión Java (que sigue en la rama `master`) como un juego casual completo centrado
 en **duelos y competencia**. Todo vive en el teléfono: no hay servidor ni cuentas en línea.
 
 ## Vista rápida

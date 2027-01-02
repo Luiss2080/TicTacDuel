@@ -24,7 +24,7 @@ TicTacDuel 2.0 es un juego casual de tres en raya centrado en **duelos y compete
 ## 🎬 Vista rápida
 
 <p align="center">
-  <img src="docs/capturas/telefono-inicio.png" width="45%" alt="Inicio de TicTacDuel con los puntos ELO de Valeria, su racha, accesos a Duelo, Contra la máquina, Torneo y Ranking, y la barra inferior" />
+  <img src="docs/capturas/telefono-inicio.png" width="85%" alt="Inicio de TicTacDuel con los puntos ELO de Valeria, su racha, accesos a Duelo, Contra la máquina, Torneo y Ranking, y la barra inferior" />
 </p>
 
 <sub>Capturas reales de la exportación web de la app con datos de demostración (Chromium headless, 390×844 a doble densidad). La app es móvil: todas las capturas tienen formato de teléfono.</sub>
